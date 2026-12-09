@@ -1,5 +1,5 @@
 
-#meshfolder=meshes
+#meshfolder=coarse_mesh/meshes
 #RHO=1.060e-3      % density   (units consistent with mesh)
 #MU=4.0e-3         % viscosity (units consistent with mesh)
 #STAB=0.212e-3     % stabilization parameter related to 0.2 * Density
@@ -8,17 +8,17 @@
 #NO_STEPS=1000     % total number of steps to run the simulation (currently set for 1 cycle)
 
 % patch ID labels
-#AorticInletID=4
-#Outlet=3
-#BC1=2
-#BC2=5
-#BC3=6
 #BCWall=1
+#AorticInletID=2
+#BC1=3
+#BC2=4
+#BC3=5
+#Outlet=6
 
 % inward facing normal of Aorta inflow face ...
-#ai_nx= -0.646591
-#ai_ny= -0.00349806
-#ai_nz=  0.762829
+#ai_nx= -0.628732
+#ai_ny= 0.0738852
+#ai_nz=  0.774104
 % center location of Aorta inflow face
 #inface_x = 15.8087 
 #inface_y = -173.83
@@ -28,13 +28,23 @@
 #pi = 3.141572
 
 % Vessel areas
-#AO_area=829.973
-#AO_radius=12
+#AO_area=652.521
+#AO_radius=9
 
-#A1_area=92.3186
-#A2_area=30.316
-#A3_area=79.9705
-#Aout_area=335.702
+#A1_area=66.958
+#A2_area=20.9477
+#A3_area=70.6874
+#Aout_area=337.564
+
+#R1 = 10.1704
+#C1 = 0.0049
+
+#Cb1 = 0.0018
+#Rb1 = 27.5567
+#Cb2 = 0.0018
+#Rb2 = 27.5567
+#Cb3 = 0.0018
+#Rb3 = 27.5567
 
 #K = 1.0000e+04 % Pa/mm
 #pen = 100000 % or try 1000000 if that doesn't work
@@ -100,7 +110,7 @@
  !UseBasis={DscBasis | TETRAHEDRAL_ELEMENT | NODAL_LAGRANGE0 | KEAST_LYNESS8}
 
 %  Topologies ...
- !DefTopology={ TP1 | #meshfolder/high_fluid | LinBasis3D }
+ !DefTopology={ TP1 | #meshfolder/high_fluid_coarse | LinBasis3D }
 
  !DefTopology={Outletbc1 | #meshfolder/bcout1  | LinBasis2D}
    !SetTopology={Outletbc1 | CreateInBoundary | [TP1;#BC1]}
@@ -122,21 +132,44 @@
     !SetTopology = {WallTP | CreateInBoundary | [TP1;#BCWall]}
     !SetTopology = {WallTP | PartitioningWeight | 100}
 
+  !DefTopology={Outletbc1Const | #meshfolder/bcout1_const  | 0Basis2D}
+   !SetTopology={Outletbc1Const | CreateInBoundary | [TP1;#BC1]}
+   !SetTopology={Outletbc1Const | SpatialConstant}
+
+ !DefTopology={Outletbc2Const | #meshfolder/bcout2_const  | 0Basis2D}
+   !SetTopology={Outletbc2Const | CreateInBoundary | [TP1;#BC2]}
+   !SetTopology={Outletbc2Const | SpatialConstant}
+
+ !DefTopology={Outletbc3Const | #meshfolder/bcout3_const  | 0Basis2D}
+   !SetTopology={Outletbc3Const | CreateInBoundary | [TP1;#BC3]}
+   !SetTopology={Outletbc3Const | SpatialConstant}
+
+ !DefTopology={OutletConst | #meshfolder/out_const  | 0Basis2D}
+   !SetTopology={OutletConst | CreateInBoundary | [TP1;#Outlet]}
+   !SetTopology={OutletConst | SpatialConstant}
+
+ !DefInterface={OneToOne | Outletbc1 | Outletbc1Const}
+ !DefInterface={OneToOne | Outletbc2 | Outletbc2Const}
+ !DefInterface={OneToOne | Outletbc3 | Outletbc3Const}
+ !DefInterface={OneToOne | Outlet | OutletConst}
+
  !DefInterface={ManyToOne | Outletbc1 | TP1 | #meshfolder/outbc1-tp1.IN | NestedInBndry[#BC1]}
  !DefInterface={ManyToOne | Outletbc2 | TP1 | #meshfolder/outbc2-tp1.IN | NestedInBndry[#BC2]}
  !DefInterface={ManyToOne | Outletbc3 | TP1 | #meshfolder/outbc3-tp1.IN | NestedInBndry[#BC3]}
  !DefInterface={ManyToOne | Outlet    | TP1 | #meshfolder/out-tp1.IN  | NestedInBndry[#Outlet]}
  !DefInterface={ManyToOne | WallTP    | TP1 | #meshfolder/tpwall-tp1.IN | NestedInBndry[#BCWall]}
  
-!DefTopology={TPD | meshes/mesh_disc | DscBasis}
+!DefTopology={TPD | #meshfolder/mesh_disc | DscBasis}
   !SetTopology={TPD | MakeDiscontinuous}
 !DefInterface={OneToOne | TP1 | TPD}
 
 %  Variable Pointers ...
- !DefVariablePointer={X | TP1 | #meshfolder/high_fluid | 3}
- !DefVariablePointer={X0 | TP1 | #meshfolder/high_fluid | 3}
+ !DefVariablePointer={X | TP1 | #meshfolder/high_fluid_coarse | 3}
+ !DefVariablePointer={X0 | TP1 | #meshfolder/high_fluid_coarse | 3}
  !DefVariablePointer={P | TP1 | 1}
    !SetVariablePointer={P | INIT_EXPR | Po_init}
+ !DefVariablePointer={Pminus | TP1 | 1}
+   !SetVariablePointer={Pminus | TEMPORAL_UPDATE_EXPR | Pminus_expr}
  !DefVariablePointer={V | TP1 | 3}
  !DefVariablePointer={Po | TP1 | 1}
    !SetVariablePointer={Po | TEMPORAL_UPDATE_EXPR | Po_expr}
@@ -145,7 +178,7 @@
  !DefVariablePointer={Qual   | TPD | 1}  % Stores the element quality  %
  !DefVariablePointer={Estiff | TPD | 1}  % Variable that stores element stiffness
 
- !DefVariablePointer={Norms | TP1 | meshes/normals.D | 3}
+ !DefVariablePointer={Norms | TP1 | coarse_mesh/meshes/normals.D | 3}
 
  !DefVariablePointer={InVel | TP1 | 3}
    !SetVariablePointer={InVel | TEMPORAL_UPDATE_EXPR | inlet_expr}
@@ -173,10 +206,40 @@
   -influx/(#A1_area + #A2_area + #A3_area + #Aout_area)
 
 !DefExpression{Po_init}
-  #Po  % 63 mmHg
+  (#Po)  % 63 mmHg
+
+!DefExpression{Po_init_neg}
+  -(#Po)  % 63 mmHg
+
+!DefExpression{Pminus_expr}
+  P
 
 !DefExpression{Po_expr}
   P - P + Po_init
+
+!DefExpression{R1}
+  1/#R1
+ 
+!DefExpression{R1neg}
+  (-1)/#R1
+
+!DefExpression{Rb1}
+  1/#Rb1
+ 
+!DefExpression{Rb1neg}
+  (-1)/#Rb2
+
+!DefExpression{Rb2}
+  1/#Rb2
+ 
+!DefExpression{Rb2neg}
+  (-1)/#Rb2
+
+!DefExpression{Rb3}
+  1/#Rb3
+ 
+!DefExpression{Rb3neg}
+  (-1)/#Rb3
 
 % --- ALE Problem Specifications ---------------------------------------------
 !DefProblem={AleProblem | ale_element_dependent_stiffness}
@@ -211,11 +274,14 @@
    !Stabilization-parameters
      1  1  1
    !Boundary-patch-definitions     
-     #AorticInletID  V   dirichlet   InVel
-     %#BC1            V   stabilized_neumann[1;#STAB] 0  0  0
-     %#BC2            V   stabilized_neumann[1;#STAB] 0  0  0
-     %#BC3            V   stabilized_neumann[1;#STAB] 0  0  0
-     %#Outlet         V   stabilized_neumann[1;#STAB] 0  0  0
+     #AorticInletID   V   dirichlet   InVel
+     % #BCWall          V   dirichlet   0 0 0
+     #BC1             V   stabilized_neumann[1;#STAB] 0  0  0
+     #BC2             V   stabilized_neumann[1;#STAB] 0  0  0
+     #BC3             V   stabilized_neumann[1;#STAB] 0  0  0
+     #Outlet          V   stabilized_neumann[1;#STAB] 0  0  0
+     #Outlet          V   scaled_normal Po_init_neg
+
 
      !DefExpression = {inlet_expr}
       2 * influx / (#pi * #AO_radius^2) * phi * (#ai_nx)
@@ -223,10 +289,10 @@
       2 * influx / (#pi * #AO_radius^2) * phi * (#ai_nz)
 
      !DefExpression = {ir}
-       ((#inface_x)-X.1)^2 + ((#inface_y)-X.2)^2 + ((#inface_z)-X.3)^2
+       sqrt(((#inface_x)-X.1)^2 + ((#inface_y)-X.2)^2 + ((#inface_z)-X.3)^2)
 
      !DefExpression = {phi}  
-       max(0,1 - (ir/#AO_radius^2))
+       max(0,1 - (ir/(#AO_radius))^2)
       
 %  --- LM Problem Specifications  ------------------------------------------
   !DefProblem = {couplewall | fscoupling_problem}
@@ -246,7 +312,7 @@
    !Addterms
      TestVariable[V], LM1[trace]
    !Addterms
-     TestVariable[LM1*], V[trace], q1_expr[#A1_area]
+     TestVariable[LM1*], LM1[Rb1] LM1[dt;#Cb1] Po[Rb1neg]  V[trace;-1]
    !Boundary-conditions-not-required
    !SetRootTopology = {Outletbc1}
 
@@ -255,7 +321,7 @@
    !Addterms
      TestVariable[V], LM2[trace]
    !Addterms
-     TestVariable[LM2*], V[trace], q1_expr[#A2_area]
+     TestVariable[LM2*], LM2[Rb2] LM2[dt;#Cb2] Po[Rb2neg]  V[trace;-1]
    !Boundary-conditions-not-required
    !SetRootTopology = {Outletbc2}
 
@@ -264,7 +330,7 @@
    !Addterms
      TestVariable[V], LM3[trace]
    !Addterms
-     TestVariable[LM3*], V[trace], q1_expr[#A3_area]
+     TestVariable[LM3*], LM3[Rb3] LM3[dt;#Cb3] Po[Rb3neg]  V[trace;-1]
    !Boundary-conditions-not-required
    !SetRootTopology = {Outletbc3}
 
@@ -272,6 +338,8 @@
    !UseVariablePointer={Space | X}
    !Addterms
      TestVariable[V], LMOut[trace]
+   !Addterms
+     TestVariable[P], P[0]
    !Addterms
      TestVariable[LMOut*], P[-1], Po_init
    !Boundary-conditions-not-required
