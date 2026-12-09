@@ -3,7 +3,7 @@ import pyvista as pv
 from tqdm import tqdm
 
 
-def main():
+def main() -> None:
     directories = ("high_fluid", "medium_fluid", "low_fluid")
     volume_meshes = []
     surface_meshes = []
@@ -21,8 +21,12 @@ def main():
             auto_orient_normals=True,
         )
 
-        orig_ids = surf.point_data["vtkOriginalPointIds"]  # Get the original point IDs from the surface mesh
-        normals = np.zeros((mesh.n_points, 3))  # Create an array to hold the normals for the volume mesh
+        orig_ids = surf.point_data[
+            "vtkOriginalPointIds"
+        ]  # Get the original point IDs from the surface mesh
+        normals = np.zeros(
+            (mesh.n_points, 3)
+        )  # Create an array to hold the normals for the volume mesh
         normals[orig_ids] = surf.point_data["Normals"]  # Assign the normals to
 
         mesh.point_data["Normals"] = normals  # Add the normals to the volume mesh
