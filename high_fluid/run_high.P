@@ -20,10 +20,10 @@
 #ai_ny= 0.0738852
 #ai_nz=  0.774104
 % center location of Aorta inflow face
-#inface_x = 15.8087 
-#inface_y = -173.83
-#inface_z = 487.886
-#stroke_vol = 70 % ml... not SI because mesh units are mm?
+#inface_x = 9.291406100186485
+#inface_y = -172.55272855560935
+#inface_z = 497.11809953106007
+#stroke_vol = 70000 % ml... not SI because mesh units are mm?
 #Ts = 0.3 % when does systole end
 #pi = 3.141572
 
@@ -71,8 +71,8 @@
   !SetSolverMatrix={AleMat| SolverMatrixCalculation | evaluate_every_timestep}
 
 % problems linked to fluid matrix
-!DefSolverMatrix = {FluidMat | SOLVER_GMRES | FluidProblem  | coupleout | couplebc1 | couplebc2 | couplebc3 | couplewall }
-  !SetSolverMatrix = {FluidMat | Preconditioner | PCSBLOCK3X3 | scaling[simple;none] | svars[P] | rvars[LM1;LM2;LM3;LMOut] | a_template[FF] | smod_template[Ap] | wmod_template[RR]}
+!DefSolverMatrix = {FluidMat | SOLVER_GMRES | FluidProblem | couplebc1 | couplebc2 | couplebc3 | couplewall }
+  !SetSolverMatrix = {FluidMat | Preconditioner | PCSBLOCK3X3 | scaling[none;simple] | svars[P] | rvars[LM1;LM2;LM3] | a_template[FF] | smod_template[Ap] | wmod_template[RR]}
   !SetSolverMatrix = {FluidMat | SolverStats}
   !SetSolverMatrix = {FluidMat | SolverMatrixCalculation | EVALUATE_EVERY_TIMESTEP}
   !SetSolverMatrix = {FluidMat | KSPOption}
