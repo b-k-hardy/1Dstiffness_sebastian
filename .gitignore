@@ -3,3 +3,5 @@
 **/results*/
 *.log
 *.err
+
+.DS_Store
