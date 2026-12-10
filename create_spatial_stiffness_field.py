@@ -12,7 +12,7 @@ mesh = pv.read(SOURCE_FOLDER / "mesh.vtu")
 
 # Selection from ParaView: select points -> Extract Selection -> save.
 # Keeps a vtkOriginalPointIds array pointing back into the full mesh.
-sel = pv.read(SOURCE_FOLDER / "extra_stiff_regions.vtu")
+sel = pv.read(SOURCE_FOLDER / "extra_stiff_regions2.vtu")
 seeds = np.asarray(sel["vtkOriginalPointIds"])
 
 # Edge graph from the real cell connectivity
@@ -27,11 +27,14 @@ G = coo_matrix((w, (ij[:, 0], ij[:, 1])), shape=(n, n)).tocsr()
 d = dijkstra(G, directed=False, indices=seeds, min_only=True)
 
 # Smooth C1 ramp: 1 inside the selection, 0 beyond distance L
-L = 20.0  # transition length, in your mesh units
+L = 10.0  # transition length, in your mesh units
 s = np.clip(d / L, 0.0, 1.0)
 blend = 1.0 - (3 * s**2 - 2 * s**3)
 
-k0, k1 = 1.0, 10.0  # global k, arch-branch k
+print(s)
+print(blend)
+
+k0, k1 = 1.0, 5  # global k, arch-branch k
 k = np.exp(np.log(k0) + blend * (np.log(k1) - np.log(k0)))  # blend in log space
 
 mesh["k_spring"] = k
