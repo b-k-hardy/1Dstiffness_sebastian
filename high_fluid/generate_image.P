@@ -1,0 +1,27 @@
+!Export-binary
+!OverrideCHeartMemoryBlock
+!Export-file
+images#TIMESTEP.m
+
+!UseBasis={LinBasis3D|TETRAHEDRAL_ELEMENT|NODAL_LAGRANGE1|KEAST_LYNESS4}
+
+!DefTopology={TP1|../../coarse_mesh/meshes/high_fluid_coarse|LinBasis3D}
+
+!DefVariablePointer={Space|TP1|../../coarse_mesh/results5_#K/X-#TIMESTEP.D|3}
+!DefVariablePointer={Vel  |TP1|../../coarse_mesh/results5_#K/V-#TIMESTEP.D|3}
+!DefVariablePointer={Disp |TP1|../../coarse_mesh/results5_#K/U-#TIMESTEP.D|3}
+!DefVariablePointer={Pres |TP1|../../coarse_mesh/results5_#K/P-#TIMESTEP.D|1}
+
+!ImageVariables={Disp}
+!ImageVariables={Vel}
+!ImageVariables={Pres}
+
+!Resolution
+72 101 219
+
+!PixelDimension
+1.0 1.0 1.0
+
+!ImageOrigin
+-23 -194 -382
+
