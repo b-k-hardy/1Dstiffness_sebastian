@@ -12,9 +12,7 @@ images#TIMESTEP.m
 !DefVariablePointer={Disp |TP1|../../coarse_mesh/results5_#K/U-#TIMESTEP.D|3}
 !DefVariablePointer={Pres |TP1|../../coarse_mesh/results5_#K/P-#TIMESTEP.D|1}
 
-!ImageVariables={Disp}
-!ImageVariables={Vel}
-!ImageVariables={Pres}
+!ImageVariables={Disp|Vel|Pres}
 
 !Resolution
 72 101 219
