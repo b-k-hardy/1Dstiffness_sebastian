@@ -63,7 +63,7 @@
     %!SetSolverGroup = {AADGroup        | ITERATION                 | 30                }
     !SetSolverGroup = {AADGroup        | L2TOL                     | 1e-06             }
     !SetSolverGroup = {AADGroup        | linesearchiter            | 1                 }
-    !SetSolverGroup = {AADGroup | AddVariables | Norms | InVel | Po }
+    !SetSolverGroup = {AADGroup | AddVariables | Norms | InVel | Po | SpatK}
     !SetSolverGroup = {AADGroup | export_initial_condition}
 
 !DefSolverMatrix={AleMat | SOLVER_GMRES | AleProblem }
@@ -179,6 +179,7 @@
  !DefVariablePointer={Estiff | TPD | 1}  % Variable that stores element stiffness
 
  !DefVariablePointer={Norms | TP1 | coarse_mesh/meshes/normals.D | 3}
+ !DefVariablePointer={SpatK | TP1 | coarse_mesh/meshes/spatial_K_multiplier.D | 1}
 
  !DefVariablePointer={InVel | TP1 | 3}
    !SetVariablePointer={InVel | TEMPORAL_UPDATE_EXPR | inlet_expr}
@@ -196,7 +197,7 @@
 
  !SetExportFrequency={X | V | P | Wel | Qual | 1}
 % !SetExportFrequency={LM1 | LM2 | LM3 | LMOut | 10}
- !SetExportFrequency = {X0 | Norms | LMWall | Estiff | InVel | Po | -1}
+ !SetExportFrequency = {X0 | Norms | LMWall | Estiff | InVel | Po | SpatK | -1}
  
 % --- Define Expressions ---------------------------------------------
 !DefExpression{influx}
@@ -303,9 +304,9 @@
     !SetPerturbationBuild
     !SetRootTopology = {WallTP}
     !DefExpression = {source_wall}
-       -#pen * (1/#DT) * (max((P.1-#Po),-500)/#K * Norms.1 + (-X.1) + X0.1 ) 
-       -#pen * (1/#DT) * (max((P.1-#Po),-500)/#K * Norms.2 + (-X.2) + X0.2 )
-       -#pen * (1/#DT) * (max((P.1-#Po),-500)/#K * Norms.3 + (-X.3) + X0.3 )
+       -#pen * (1/#DT) * (max((P.1-#Po),-500)/(#K*SpatK.1) * Norms.1 + (-X.1) + X0.1 ) 
+       -#pen * (1/#DT) * (max((P.1-#Po),-500)/(#K*SpatK.1) * Norms.2 + (-X.2) + X0.2 )
+       -#pen * (1/#DT) * (max((P.1-#Po),-500)/(#K*SpatK.1) * Norms.3 + (-X.3) + X0.3 )
 
   !DefProblem={couplebc1 | fscoupling_problem}
    !UseVariablePointer={Space | X}
