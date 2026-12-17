@@ -46,11 +46,11 @@
 #Cb3 = 0.0018
 #Rb3 = 27.5567
 
-#K = 1.0000e+04 % Pa/mm
+#K = 1.0000e+04 % Pa/mm % do 0.5x, 0.75x, 1.25x, 1.5x AND look at caps + space between branches
 #pen = 100000 % or try 1000000 if that doesn't work
 #Po = 8.3999e+03  % Pa or 63 mmHg
 
-#outdir=results1
+#outdir=coarse_mesh/results5_1.0
 !SetOutputPath={#outdir}
 
 %  ---  Solver Groups & Matrices  --------------------------------------------

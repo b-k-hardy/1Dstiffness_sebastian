@@ -67,7 +67,7 @@ def main() -> None:
             for name in names:
                 p, a, nc = plane_mean(mesh, **PLANES[name], array="P")
                 row[f"p_{name}"], row[f"A_{name}"], row[f"ncells_{name}"] = p, a, nc
-                if i == 0:
+                if CHECK_PLANES and i == 0:
                     sl = mesh.slice(**PLANES[name]).connectivity(
                         extraction_mode="closest", closest_point=PLANES[name]["origin"]
                     )
@@ -112,4 +112,5 @@ if __name__ == "__main__":
     }
     PA2MMHG = 0.00750062
     # The dP is PLANES[first] - PLANES[second], using the order above.
+    CHECK_PLANES = False  # save a .vtp slice for each plane to check selection
     main()
